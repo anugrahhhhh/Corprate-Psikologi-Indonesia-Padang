@@ -1,0 +1,279 @@
+@startuml Corporate Psikologi Indonesia - Use Case Diagram
+
+!theme plain
+skinparam actorStyle awesome
+skinparam backgroundColor #F5F5F5
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 2
+    ArrowColor #34495E
+    FontColor #2C3E50
+}
+
+skinparam package {
+    BackgroundColor #ECF0F1
+    BorderColor #2C3E50
+    BorderThickness 1
+}
+
+left to right direction
+
+' ============ ACTORS ============
+actor "👤 User (Pasien)" as User
+actor "👨‍⚕️ Psikolog" as Psikolog
+actor "🔐 Admin" as Admin
+actor "🌐 External System" as System
+
+system "External Services" {
+    actor "💳 Midtrans\n(Payment Gateway)" as Midtrans
+    actor "🤖 LLM/NLP\n(AI Engine)" as AIEngine
+}
+
+' ============ MAIN APPLICATION SYSTEM ============
+rectangle "🏥 Corporate Psikologi Indonesia Platform" {
+
+    ' ===== AUTHENTICATION & ACCOUNT MANAGEMENT =====
+    package "🔐 Authentication & Account" {
+        usecase "UC1: Register Akun Baru" as UC_Auth_Register
+        usecase "UC2: Login ke Sistem" as UC_Auth_Login
+        usecase "UC3: Logout" as UC_Auth_Logout
+        usecase "UC4: Reset Password" as UC_Auth_Reset
+        usecase "UC5: Kelola Profil Pengguna" as UC_Profile_Manage
+        usecase "UC6: Update Foto Profil" as UC_Photo_Update
+    }
+
+    ' ===== CHAT CONSULTATION SYSTEM =====
+    package "💬 Chat & AI Consultation" {
+        usecase "UC7: Inisiasi Chat Konsultasi" as UC_Chat_Start
+        usecase "UC8: Kirim Pesan Konsultasi" as UC_Chat_Send
+        usecase "UC9: Menerima Respons AI" as UC_Chat_Receive
+        usecase "UC10: Deteksi Emosi Pengguna" as UC_Emotion_Detect
+        usecase "UC11: Analisis Tingkat Distress" as UC_Emotion_Scoring
+        usecase "UC12: Retrieve Jawaban (RAG)" as UC_RAG_Retrieve
+        usecase "UC13: Safety Check\n(Crisis Detection)" as UC_Safety_Check
+        usecase "UC14: Maintenance Dialog State" as UC_State_Maintain
+        usecase "UC15: Offer Screening Assessment" as UC_Chat_Offer_Screen
+        usecase "UC16: Lihat Riwayat Chat" as UC_Chat_History
+    }
+
+    ' ===== PSYCHOLOGICAL SCREENING =====
+    package "📋 Psychological Screening" {
+        usecase "UC17: Pilih Instrumen Screening" as UC_Screen_Select
+        usecase "UC18: Mulai Screening" as UC_Screen_Start
+        usecase "UC19: Jawab Pertanyaan Assessment" as UC_Screen_Answer
+        usecase "UC20: Submit Hasil Screening" as UC_Screen_Submit
+        usecase "UC21: Hitung Skor Emosional" as UC_Score_Calculate
+        usecase "UC22: Tentukan Kategori Risiko" as UC_Score_Category
+        usecase "UC23: Lihat Hasil Screening" as UC_Result_View
+        usecase "UC24: Download Hasil (PDF)" as UC_Result_Download
+        usecase "UC25: Share Hasil ke Psikolog" as UC_Result_Share
+    }
+
+    ' ===== BOOKING & APPOINTMENT =====
+    package "📅 Booking & Appointment Management" {
+        usecase "UC26: Cari Psikolog" as UC_Search_Psychologist
+        usecase "UC27: Filter Psikolog\n(Spesialisasi/Rating)" as UC_Filter_Psikolog
+        usecase "UC28: Lihat Jadwal Tersedia" as UC_View_Schedule
+        usecase "UC29: Buat Booking Appointment" as UC_Create_Booking
+        usecase "UC30: Proses Pembayaran" as UC_Process_Payment
+        usecase "UC31: Verifikasi Pembayaran\n(Midtrans)" as UC_Verify_Payment
+        usecase "UC32: Konfirmasi Booking" as UC_Confirm_Booking
+        usecase "UC33: Update Status Booking" as UC_Update_Booking_Status
+        usecase "UC34: Terima Booking\nOffer" as UC_Accept_Offer
+        usecase "UC35: Batalkan Booking" as UC_Cancel_Booking
+        usecase "UC36: Lihat Riwayat Booking" as UC_Booking_History
+        usecase "UC37: Rating & Review\nPsikolog" as UC_Rate_Psychologist
+    }
+
+    ' ===== SCHEDULE MANAGEMENT (Psychologist) =====
+    package "⏰ Schedule Management" {
+        usecase "UC38: Setup Jadwal Tersedia" as UC_Setup_Schedule
+        usecase "UC39: Edit Jadwal Kerja" as UC_Edit_Schedule
+        usecase "UC40: Blokir Waktu (Cuti)" as UC_Block_Time
+        usecase "UC41: Lihat Slot Tersedia" as UC_View_Slots
+        usecase "UC42: Kelola Durasi Sesi" as UC_Manage_Duration
+    }
+
+    ' ===== CLINICAL NOTES =====
+    package "📝 Clinical Notes & Records" {
+        usecase "UC43: Tulis Catatan Klinis" as UC_Write_Notes
+        usecase "UC44: Update Catatan Klinis" as UC_Update_Notes
+        usecase "UC45: Akses Riwayat Catatan" as UC_Access_Notes
+        usecase "UC46: Share Catatan ke User" as UC_Share_Notes
+        usecase "UC47: Lampirkan File" as UC_Attach_Files
+    }
+
+    ' ===== CONTENT & KNOWLEDGE =====
+    package "📚 Educational Content" {
+        usecase "UC48: Membaca Artikel" as UC_Read_Article
+        usecase "UC49: Cari Artikel (TF-IDF)" as UC_Search_Article
+        usecase "UC50: Filter Artikel\n(Kategori/Tag)" as UC_Filter_Article
+        usecase "UC51: Bookmark Artikel" as UC_Bookmark_Article
+        usecase "UC52: Lihat FAQ" as UC_View_FAQ
+        usecase "UC53: Search FAQ" as UC_Search_FAQ
+        usecase "UC54: Lihat Knowledge Base" as UC_View_KB
+    }
+
+    ' ===== LANDING PAGE & MARKETING =====
+    package "🏠 Landing & Marketing" {
+        usecase "UC55: Lihat Homepage" as UC_View_Home
+        usecase "UC56: Lihat Fitur Digital" as UC_View_Features
+        usecase "UC57: Lihat Layanan Biro" as UC_View_Services
+        usecase "UC58: Lihat Keunggulan Platform" as UC_View_Benefits
+        usecase "UC59: Lihat Kontak & Jadwal" as UC_View_Contact
+        usecase "UC60: Hubungi Admin" as UC_Contact_Admin
+    }
+
+    ' ===== ADMIN MANAGEMENT =====
+    package "⚙️ Administration & Management" {
+        usecase "UC61: Kelola Data Master\n(Psikolog)" as UC_Admin_Psikolog
+        usecase "UC62: Kelola Layanan\n& Spesialisasi" as UC_Admin_Services
+        usecase "UC63: Kelola Pengguna" as UC_Admin_Users
+        usecase "UC64: Kelola Artikel" as UC_Admin_Articles
+        usecase "UC65: Kelola FAQ & KB" as UC_Admin_KB
+        usecase "UC66: Kelola Instrumen\nScreening" as UC_Admin_Screening
+        usecase "UC67: Kelola Landing Page" as UC_Admin_Landing
+        usecase "UC68: Kelola Platform\nSettings" as UC_Admin_Settings
+    }
+
+    ' ===== MONITORING & ANALYTICS =====
+    package "📊 Monitoring & Analytics" {
+        usecase "UC69: Lihat Statistik\nPlatform" as UC_Stats_Platform
+        usecase "UC70: Lihat Data Pengguna" as UC_Stats_Users
+        usecase "UC71: Lihat Data Booking" as UC_Stats_Booking
+        usecase "UC72: Lihat Performance\nPsikolog" as UC_Stats_Psychologist
+        usecase "UC73: Generate Laporan" as UC_Generate_Report
+    }
+
+    ' ============ RELATIONSHIPS & ASSOCIATIONS ============
+    
+    ' Authentication Flow
+    UC_Auth_Login ..> UC_Auth_Register : <<extend>>\n(if no account)
+    UC_Auth_Login --> UC_Auth_Logout
+    UC_Auth_Reset ..> UC_Auth_Login : <<precedes>>
+    UC_Profile_Manage ..> UC_Photo_Update : <<include>>
+
+    ' Chat System Flow
+    UC_Chat_Start ..> UC_Chat_Send : <<include>>
+    UC_Chat_Send ..> UC_Chat_Receive : <<include>>
+    UC_Chat_Receive ..> UC_Emotion_Detect : <<include>>
+    UC_Emotion_Detect ..> UC_Emotion_Scoring : <<include>>
+    UC_Chat_Receive ..> UC_RAG_Retrieve : <<include>>
+    UC_Chat_Send ..> UC_Safety_Check : <<include>>
+    UC_Chat_Send ..> UC_State_Maintain : <<include>>
+    UC_Chat_Send ..> UC_Chat_Offer_Screen : <<extend>>\n(Suggest screening)
+    UC_Chat_Start --> UC_Chat_History
+
+    ' Screening Flow
+    UC_Screen_Start ..> UC_Screen_Select : <<include>>
+    UC_Screen_Start --> UC_Screen_Answer : <<include>>
+    UC_Screen_Answer --> UC_Screen_Submit : <<include>>
+    UC_Screen_Submit ..> UC_Score_Calculate : <<include>>
+    UC_Score_Calculate ..> UC_Score_Category : <<include>>
+    UC_Score_Category --> UC_Result_View : <<include>>
+    UC_Result_View ..> UC_Result_Download : <<extend>>
+    UC_Result_View --> UC_Result_Share
+
+    ' Booking Flow
+    UC_Search_Psychologist ..> UC_Filter_Psikolog : <<extend>>
+    UC_Search_Psychologist --> UC_View_Schedule
+    UC_View_Schedule --> UC_Create_Booking
+    UC_Create_Booking --> UC_Process_Payment
+    UC_Process_Payment ..> UC_Verify_Payment : <<include>>
+    UC_Verify_Payment --> UC_Confirm_Booking
+    UC_Confirm_Booking ..> UC_Update_Booking_Status : <<include>>
+    UC_Update_Booking_Status ..> UC_Accept_Offer : <<extend>>\n(Psikolog accepts)
+    UC_Create_Booking ..> UC_Cancel_Booking : <<extend>>\n(if needed)
+    UC_Confirm_Booking --> UC_Booking_History
+    UC_Accept_Offer --> UC_Rate_Psychologist
+
+    ' Schedule Management
+    UC_Setup_Schedule ..> UC_Edit_Schedule : <<extend>>
+    UC_Edit_Schedule ..> UC_Block_Time : <<extend>>
+    UC_View_Slots --> UC_Manage_Duration
+
+    ' Clinical Notes
+    UC_Write_Notes ..> UC_Update_Notes : <<extend>>
+    UC_Write_Notes ..> UC_Attach_Files : <<extend>>
+    UC_Write_Notes --> UC_Access_Notes
+    UC_Access_Notes ..> UC_Share_Notes : <<extend>>
+
+    ' Content Management
+    UC_Read_Article ..> UC_Search_Article : <<extend>>
+    UC_Read_Article ..> UC_Filter_Article : <<extend>>
+    UC_Read_Article ..> UC_Bookmark_Article : <<extend>>
+    UC_View_FAQ ..> UC_Search_FAQ : <<extend>>
+    UC_View_KB --> UC_View_FAQ
+
+    ' Landing Page
+    UC_View_Home --> UC_View_Features
+    UC_View_Home --> UC_View_Services
+    UC_View_Home --> UC_View_Benefits
+    UC_View_Home --> UC_View_Contact
+    UC_View_Contact --> UC_Contact_Admin
+
+    ' Admin Operations
+    UC_Admin_Psikolog ..> UC_Admin_Services : <<related>>
+    UC_Admin_Users ..> UC_Admin_Psikolog : <<related>>
+    UC_Admin_Articles ..> UC_Admin_KB : <<extend>>
+    UC_Admin_Landing ..> UC_Admin_Services : <<extend>>
+
+    ' Analytics
+    UC_Stats_Platform --> UC_Stats_Users
+    UC_Stats_Platform --> UC_Stats_Booking
+    UC_Stats_Platform --> UC_Stats_Psychologist
+    UC_Stats_Booking ..> UC_Generate_Report : <<include>>
+}
+
+' ============ ACTOR ASSOCIATIONS ============
+
+' User (Pasien) - Main flows
+User --> UC_Auth_Register
+User --> UC_Auth_Login
+User --> UC_Auth_Logout
+User --> UC_Profile_Manage
+User --> UC_Chat_Start
+User --> UC_Screen_Start
+User --> UC_Search_Psychologist
+User --> UC_Create_Booking
+User --> UC_View_Home
+User --> UC_Read_Article
+User --> UC_View_FAQ
+
+' Psychologist (Psikolog)
+Psikolog --> UC_Auth_Login
+Psikolog --> UC_Auth_Logout
+Psikolog --> UC_Profile_Manage
+Psikolog --> UC_Setup_Schedule
+Psikolog --> UC_Edit_Schedule
+Psikolog --> UC_View_Schedule
+Psikolog --> UC_Accept_Offer
+Psikolog --> UC_Write_Notes
+Psikolog --> UC_Result_View
+Psikolog --> UC_Rate_Psychologist
+Psikolog --> UC_View_Contact
+
+' Admin
+Admin --> UC_Auth_Login
+Admin --> UC_Auth_Logout
+Admin --> UC_Admin_Psikolog
+Admin --> UC_Admin_Services
+Admin --> UC_Admin_Users
+Admin --> UC_Admin_Articles
+Admin --> UC_Admin_KB
+Admin --> UC_Admin_Screening
+Admin --> UC_Admin_Landing
+Admin --> UC_Admin_Settings
+Admin --> UC_Stats_Platform
+Admin --> UC_Generate_Report
+
+' System Integrations
+Midtrans -- UC_Verify_Payment : << integrates >>
+Midtrans -- UC_Process_Payment : << payment >>
+AIEngine -- UC_RAG_Retrieve : << retrieves >>
+AIEngine -- UC_Emotion_Detect : << analyzes >>
+AIEngine -- UC_Search_Article : << semantic search >>
+AIEngine -- UC_Search_FAQ : << Q&A matching >>
+
+@enduml
