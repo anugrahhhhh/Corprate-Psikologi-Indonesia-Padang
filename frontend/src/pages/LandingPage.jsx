@@ -204,8 +204,8 @@ const LandingPage = () => {
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
-                  {(services?.filter(s => s.category === 'digital' && !s.title.toLowerCase().includes('screening')) || []).length > 0 ? (
-                    services?.filter(s => s.category === 'digital' && !s.title.toLowerCase().includes('screening')).map((s, i) => (
+                  {(services?.filter(s => s.category === 'digital') || []).length > 0 ? (
+                    services?.filter(s => s.category === 'digital').map((s, i) => (
                       <div key={i} className="p-8 md:p-12 bg-brand-cream/10 border border-brand-cream/30 rounded-3xl md:rounded-[3.5rem] text-left hover:shadow-2xl hover:bg-white transition-all duration-500 group relative overflow-hidden">
                         <div className="w-16 h-16 md:w-20 md:h-20 bg-white text-brand-blue rounded-2xl flex items-center justify-center mb-8 md:mb-10 shadow-xl group-hover:scale-110 transition-all border border-brand-blue/5">
                           <DynamicIcon name={s.icon} className="w-8 h-8 md:w-10 md:h-10" />

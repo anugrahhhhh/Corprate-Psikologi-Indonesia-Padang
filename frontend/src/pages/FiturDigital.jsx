@@ -71,7 +71,7 @@ const FiturDigital = () => {
               </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {services?.filter(s => s.category === 'digital' && !s.title.toLowerCase().includes('screening')).map((s, i) => (
+            {services?.filter(s => s.category === 'digital').map((s, i) => (
               <div key={i} className="p-12 bg-white border border-gray-100 rounded-[50px] text-left hover:shadow-2xl hover:shadow-blue-50 transition-all duration-700 group relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50/50 rounded-bl-[100px] -mr-10 -mt-10 group-hover:scale-110 transition-transform"></div>
                 <div className="w-20 h-20 bg-blue-50 text-blue-600 rounded-3xl flex items-center justify-center mb-10 group-hover:rotate-6 transition-all relative z-10">

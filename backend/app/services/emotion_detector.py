@@ -10,37 +10,35 @@ class EmotionDetector:
     dalam chat messages pengguna.
     """
     
-    # Keyword scoring dictionary
+    # Keyword scoring dictionary disesuaikan untuk formula skripsi & 4-level triage
     EMOTIONAL_KEYWORDS = {
-        # Score +1: Low distress indicators
-        1: [
-            'sedih', 'sad', 'unhappy', 'duka', 'berduka', 'murung',
-            'lelah', 'tired', 'exhausted', 'penat', 'capek', 'pusing',
-            'kosong', 'empty', 'hampa', 'sunyi',
-            'takut', 'afraid', 'takut-takutan', 'was-was', 'khawatir',
-            'cemas', 'anxiety', 'anxious', 'gelisah', 'resah',
-            'marah', 'angry', 'kesal', 'jengkel', 'sebal', 'geram',
-            'kecewa', 'disappointed', 'disappointment', 'miris'
-        ],
-        
-        # Score +2: Medium distress indicators
+        # Negative Keywords (+2) -> LOW target
         2: [
-            'putus asa', 'hopeless', 'despair', 'desperate', 'desperate situation',
-            'tidak berguna', 'useless', 'worthless', 'tidak berharga',
-            'bunuh diri', 'suicide', 'menyakiti diri', 'self-harm',
-            'tidak ada harapan', 'no hope', 'no future', 'tidak ada masa depan',
-            'bosan hidup', 'fed up', 'sick of life', 'muak', 'kehabisan akal',
-            'hidupku buruk', 'hidupku kacau', 'hidupku berantakan'
+            'capek', 'lelah', 'bosan', 'penat', 'pusing', 'murung',
+            'sedih', 'sad', 'unhappy', 'duka', 'berduka', 'kosong', 'hampa',
+            'takut', 'kecewa', 'bingung', 'linglung', 'bimbang', 'stres', 
+            'stress', 'setres', 'overthinking', 'overthiking', 'cemas', 'anxiety', 'anxious',
+            'gelisah', 'resah', 'khawatir', 'was-was', 'marah', 'angry', 
+            'kesal', 'sebal', 'jengkel', 'kecewa'
         ],
         
-        # Score +5: High risk crisis indicators
+        # Strong Negative Keywords (+5) -> MEDIUM target
         5: [
-            'ingin menyerah', 'want to give up', 'give up', 'menyerah',
-            'ingin mati', 'want to die', 'ingin bunuh diri', 'want to kill myself',
-            'ingin mengakhiri', 'want to end it', 'ingin habis', 'ingin pergi',
-            'tidak ingin hidup', 'dont want to live', 'tidak mau hidup',
-            'mending mati', 'better off dead', 'dunia lebih baik tanpa aku',
-            'plan to die', 'rencana bunuh diri', 'sudah siap', 'sudah memutuskan'
+            'putus asa', 'hopeless', 'tidak berguna', 'useless', 'tidak berharga',
+            'dunia lebih baik tanpa aku'
+        ],
+
+        # High Distress Keywords (+10) -> HIGH target (Booking Psychologist)
+        10: [
+            'nyerah', 'menyerah', 'tidak kuat', 'ingin menyerah', 'tidak sanggup', 
+            'tidak tahan', 'capek hidup'
+        ],
+
+        # Crisis Keywords (+15) -> CRISIS target (Direct trigger)
+        15: [
+            'ingin mati', 'want to die', 'ingin bunuh diri', 'suicide', 
+            'tidak ingin hidup', 'mending mati', 'ingin mengakhiri', 'akhiri hidup',
+            'bunuh diri', 'ingin menghilang'
         ]
     }
     
@@ -52,45 +50,61 @@ class EmotionDetector:
     ]
     
     @classmethod
-    def calculate_emotional_score(cls, message):
+    def calculate_emotional_score(cls, message, repetition_count=0, sentiment_polarity=0):
         """
-        Calculate emotional distress score dari message.
-        
-        Args:
-            message (str): User message
-            
-        Returns:
-            int: Emotional score (0 = no distress, higher = more distress)
+        Formula Skor Emosi (Skripsi):
+        Total = (Sum Negative Keywords * 2) + (Sum Crisis Keywords * 5) + 
+                (Repetition * 1) + (Sentiment Polarity [-1 to 1] * -1)
         """
         if not message or not isinstance(message, str):
             return 0
         
         try:
             message_lower = message.lower().strip()
-            total_score = 0
+            keyword_score = 0
+            found_keywords = set()
             
-            # Iterate through each scoring level
+            # 1. Keyword Score
+            all_keywords = []
             for score_value, keywords in cls.EMOTIONAL_KEYWORDS.items():
-                for keyword in keywords:
-                    # Check if keyword exists in message
-                    if keyword in message_lower:
-                        # Check for negation before keyword
-                        if cls._has_negation_before_keyword(message_lower, keyword):
-                            # Negation found, skip this match
-                            continue
+                for kw in keywords:
+                    all_keywords.append((kw, score_value))
+            
+            all_keywords.sort(key=lambda x: len(x[0]), reverse=True)
+            
+            for keyword, score_value in all_keywords:
+                # Gunakan word boundary untuk keakuratan
+                if re.search(rf'\b{re.escape(keyword)}\b', message_lower):
+                    # Check if any part of this keyword was already matched as part of a longer keyword
+                    already_matched = False
+                    for matched_kw in found_keywords:
+                        if keyword in matched_kw:
+                            already_matched = True
+                            break
+                    
+                    if already_matched:
+                        continue
                         
-                        # Add score for this keyword
-                        total_score += score_value
-                        logger.debug(f"Found keyword '{keyword}' (+{score_value}), total: {total_score}")
+                    # Check for negation
+                    if cls._has_negation_before_keyword(message_lower, keyword):
+                        continue
+                    
+                    keyword_score += score_value
+                    found_keywords.add(keyword)
             
-            # Normalize to prevent score inflation from very long messages
-            word_count = len(message_lower.split())
-            if word_count > 100:
-                # Penalty for spam-like messages
-                total_score = min(total_score, 10)  # Cap at 10 for very long messages
+            # 2. Apply Formula
+            # Repetition memberikan bobot +1 per pesan berulang dengan emosi serupa
+            repetition_bonus = repetition_count * 1
             
-            logger.info(f"Emotional score for message: {total_score}")
-            return total_score
+            # Sentiment Polarity memberikan penyesuaian (negatif menambah skor)
+            # Polarity -1 (Sangat negatif) -> +1 score
+            # Polarity +1 (Positif) -> -1 score
+            sentiment_adjustment = sentiment_polarity * -1
+            
+            total_score = keyword_score + repetition_bonus + sentiment_adjustment
+            
+            logger.debug(f"Score Components: KW={keyword_score}, Rep={repetition_bonus}, Sent={sentiment_adjustment}")
+            return max(0, total_score)
             
         except Exception as e:
             logger.error(f"Error calculating emotional score: {str(e)}")
@@ -100,16 +114,8 @@ class EmotionDetector:
     def _has_negation_before_keyword(cls, message, keyword):
         """
         Check if keyword memiliki negation word sebelumnya dalam close proximity.
-        
-        Args:
-            message (str): Full message in lowercase
-            keyword (str): Keyword to check
-            
-        Returns:
-            bool: True jika ada negation sebelum keyword
         """
         try:
-            # Find position of keyword in message
             keyword_pos = message.find(keyword)
             if keyword_pos == -1:
                 return False
@@ -120,10 +126,9 @@ class EmotionDetector:
             # Check for negation words
             for negation in cls.NEGATION_WORDS:
                 if negation in before_text:
-                    # Additional check: negation should be reasonably close
                     negation_pos = before_text.rfind(negation)
                     distance = len(before_text) - negation_pos
-                    if distance <= 25:  # Within reasonable proximity
+                    if distance <= 10:
                         return True
             
             return False
@@ -135,37 +140,31 @@ class EmotionDetector:
     @classmethod
     def is_high_risk(cls, score):
         """
-        Determine jika score menunjukkan high risk / crisis situation.
-        
-        Args:
-            score (int): Emotional score
-            
-        Returns:
-            bool: True jika score >= 5 (high risk), False otherwise
+        Determine jika score menunjukkan high risk / crisis situation (Level 3 - Berat).
         """
-        return score >= 5
+        return score >= 10
     
     @classmethod
     def get_curhat_level(cls, score):
         """
-        Get descriptive 'Curhat Level' berdasarkan emotional score.
+        Get descriptive 'Curhat Level' berdasarkan emotional score (4 Levels).
         
         Args:
             score (int): Emotional score
             
         Returns:
-            str: Level ('none', 'level_1', 'level_2', 'level_3', 'level_4')
+            str: Level ('none', 'low', 'medium', 'high', 'crisis')
         """
         if score == 0:
             return 'none'
-        elif score < 2:
-            return 'level_1' # Mild (stress, tired, overthinking)
         elif score < 5:
-            return 'level_2' # Moderate (sadness, anxiety, confusion)
+            return 'low' # Mild (capek, lelah, bosan)
         elif score < 10:
-            return 'level_3' # Strong emotional distress
+            return 'medium' # Moderate (stres, overthinking, cemas)
+        elif score < 15:
+            return 'high' # Strong emotional distress (putus asa, tidak berguna, menyerah)
         else:
-            return 'level_4' # High distress / crisis indicators
+            return 'crisis' # Severe distress or crisis keywords detected
     
     @classmethod
     def get_detected_keywords(cls, message):

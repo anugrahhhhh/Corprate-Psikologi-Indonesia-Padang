@@ -9,7 +9,7 @@ class EmotionLog(db.Model):
     user_id = db.Column(db.String(36), db.ForeignKey('users.id'), nullable=True)
     message_id = db.Column(db.String(36), nullable=True) # For future integration with a message table
     emotion_score = db.Column(db.Float, nullable=False)
-    emotion_level = db.Column(db.Integer, nullable=False) # 0: none, 1: level_1, 2: level_2, 3: level_3, 4: level_4
+    emotion_level = db.Column(db.Integer, nullable=False) # 0: none, 1: low, 2: medium, 3: high, 4: crisis
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     user = db.relationship('User', back_populates='emotion_logs')
@@ -18,10 +18,10 @@ class EmotionLog(db.Model):
     def map_risk_level_to_int(risk_level):
         mapping = {
             'none': 0,
-            'level_1': 1,
-            'level_2': 2,
-            'level_3': 3,
-            'level_4': 4
+            'low': 1,
+            'medium': 2,
+            'high': 3,
+            'crisis': 4
         }
         return mapping.get(risk_level, 0)
 

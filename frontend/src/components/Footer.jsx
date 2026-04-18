@@ -61,7 +61,7 @@ const Footer = () => {
               <Heart size={14} className="text-blue-500" /> Chatbot AI 24/7
             </li>
             <li className="flex items-center gap-3 italic">
-              <Heart size={14} className="text-blue-500" /> Screening Mental
+              <Heart size={14} className="text-blue-500" /> Mental Health Node
             </li>
             <li className="flex items-center gap-3 italic">
               <Heart size={14} className="text-blue-500" /> Konsultasi Privat

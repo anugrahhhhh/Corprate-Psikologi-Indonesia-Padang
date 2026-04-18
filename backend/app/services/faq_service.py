@@ -47,16 +47,18 @@ class FAQService:
     def check_faq(message):
         message_clean = re.sub(r'[^\w\s]', '', message.lower()).strip()
         
-        # Rule: Who are you
-        if any(kw in message_clean for kw in ["siapa", "kamu", "dirimu", "apa itu copin"]):
+        # Rule: Who are you (Lebih spesifik, jangan hanya "kamu" atau "apa")
+        who_are_you_kws = ["siapa kamu", "kamu siapa", "siapa dirimu", "apa itu copin", "apa itu chatbot", "identitasmu"]
+        if any(kw in message_clean for kw in who_are_you_kws):
             return {
                 "source": "faq",
                 "confidence_score": 0.9,
                 "message": "Aku adalah AI chatbot pendamping kesehatan mental dari Corporate Psikologi Indonesia (COPIN). Aku di sini untuk mendengarkan kamu, memberikan dukungan emosional, dan membantu kamu memahami diri sendiri lebih baik. Jika kamu butuh informasi layanan, aku juga bisa bantu menjawabnya!"
             }
 
-        # Rule: Operational Hours
-        if any(kw in message_clean for kw in ["jam", "operasional", "buka", "jadwal"]):
+        # Rule: Operational Hours (Lebih spesifik, jangan hanya "jam" atau "jadwal")
+        hours_kws = ["jam operasional", "jam buka", "kapan buka", "jadwal kantor", "jadwal operasional"]
+        if any(kw in message_clean for kw in hours_kws):
             hours_text = FAQService._get_operational_hours_text()
             return {
                 "source": "faq",
@@ -78,7 +80,13 @@ class FAQService:
                 q_words = set(q_clean.split())
                 
                 # Cari irisan kata kunci (kecuali kata bantu umum)
-                common_stops = {'apakah', 'bisa', 'dan', 'yang', 'saya', 'di', 'ke', 'untuk'}
+                common_stops = {
+                    'apakah', 'bisa', 'dan', 'yang', 'saya', 'di', 'ke', 'untuk', 'cara', 'bagaimana',
+                    'apa', 'siapa', 'kapan', 'dimana', 'mengapa', 'kenapa', 'aku', 'anda', 'kamu',
+                    'ini', 'itu', 'adalah', 'dengan', 'pada', 'dari', 'oleh', 'saja', 'juga', 'hanya',
+                    'telah', 'sudah', 'belum', 'akan', 'ingin', 'mau', 'harus', 'perlu', 'boleh',
+                    'jika', 'kalau', 'seperti', 'karena', 'sehingga', 'biasanya'
+                }
                 q_keywords = q_words - common_stops
                 msg_keywords = msg_words - common_stops
                 

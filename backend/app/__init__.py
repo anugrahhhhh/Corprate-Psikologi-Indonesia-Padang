@@ -40,7 +40,7 @@ def create_app(config_class=Config):
     
     # Import all models
     with app.app_context():
-        from app.models import user, booking, article, knowledge_base, landing, faq, clinical_note, emotion_log
+        from app.models import user, booking, article, knowledge_base, landing, faq, clinical_note, emotion_log, chat_message
         db.create_all()
         
         # Initialize Article Retrieval Service (TF-IDF for articles)

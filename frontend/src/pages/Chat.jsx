@@ -20,6 +20,46 @@ const Chat = () => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  const renderBookingButton = (msg) => {
+    const level = msg.curhat_level;
+    
+    // LEVEL 2 & 3: MEDIUM & HIGH -> Show Booking Button
+    if (level === 2 || level === 3) {
+      return (
+        <button 
+          onClick={() => navigate(msg.bookingLink || '/booking')}
+          className="mt-6 bg-sky-600 text-white px-8 py-3 rounded-2xl flex items-center gap-3 hover:bg-sky-700 transition-all font-black text-sm uppercase tracking-tighter shadow-xl shadow-sky-200 border-2 border-white/20 hover:scale-105 active:scale-95 group"
+        >
+          <Calendar size={20} strokeWidth={2.5} className="group-hover:rotate-12 transition-transform" />
+          Jadwalkan Konsultasi
+        </button>
+      );
+    }
+    
+    // LEVEL 4: CRISIS -> Show Emergency Info Button
+    if (level === 4) {
+      return (
+        <div className="mt-6 p-6 bg-rose-50 border-2 border-rose-200 rounded-3xl space-y-4">
+          <div className="flex items-center gap-3 text-rose-600 font-black uppercase text-xs tracking-widest">
+            <Sparkles size={18} className="animate-pulse" />
+            Bantuan Darurat Tersedia
+          </div>
+          <p className="text-rose-900 text-sm font-bold leading-relaxed">
+            Jika Anda atau seseorang yang Anda kenal dalam bahaya segera, silakan hubungi layanan darurat.
+          </p>
+          <a 
+            href="tel:119"
+            className="w-full bg-rose-600 text-white px-8 py-3 rounded-2xl flex items-center justify-center gap-3 hover:bg-rose-700 transition-all font-black text-sm uppercase tracking-tighter shadow-xl shadow-rose-200 border-2 border-white/20 hover:scale-105 active:scale-95 group"
+          >
+            Hubungi 119 (Darurat)
+          </a>
+        </div>
+      );
+    }
+    
+    return null;
+  };
+
   const handleSend = async (e) => {
     e.preventDefault();
     if (!input.trim() || loading) return;
@@ -34,15 +74,23 @@ const Chat = () => {
       const response = data.response;
       
       const botText = typeof response === 'string' ? response : response.message;
-      const curhat_level = response?.curhat_level;
-      const action = response?.action;
+      
+      // Mapping string level from backend to numeric level for frontend
+      const levelMap = {
+        'none': 0,
+        'low': 1,
+        'medium': 2,
+        'high': 3,
+        'crisis': 4
+      };
+      const curhat_level = levelMap[response?.curhat_level] || 0;
+      
       const bookingLink = response?.booking_link;
 
       setMessages(prev => [...prev, { 
         role: 'bot', 
         text: botText, 
         curhat_level, 
-        action, 
         bookingLink 
       }]);
     } catch (err) {
@@ -124,15 +172,7 @@ const Chat = () => {
                   }`}>
                     <p className="text-[16px] leading-relaxed font-black whitespace-pre-wrap">{msg.text}</p>
                     
-                    {msg.role === 'bot' && msg.action === 'show_booking_button' && (
-                      <button 
-                        onClick={() => navigate(msg.bookingLink || '/booking')}
-                        className="mt-6 bg-sky-600 text-white px-8 py-3 rounded-2xl flex items-center gap-3 hover:bg-sky-700 transition-all font-black text-sm uppercase tracking-tighter shadow-xl shadow-sky-200 border-2 border-white/20 hover:scale-105 active:scale-95 group"
-                      >
-                        <Calendar size={20} strokeWidth={2.5} className="group-hover:rotate-12 transition-transform" />
-                        Jadwalkan Konsultasi
-                      </button>
-                    )}
+                    {msg.role === 'bot' && renderBookingButton(msg)}
 
                     <div className={`text-[10px] mt-6 font-black uppercase tracking-[0.2em] flex items-center gap-2 ${msg.role === 'user' ? 'text-white/60' : 'text-sky-300'}`}>
                       <Clock size={12} strokeWidth={3} />

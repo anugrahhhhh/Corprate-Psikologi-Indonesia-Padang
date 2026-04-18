@@ -19,7 +19,6 @@ const AdminBookings = () => {
 
   // Filter states
   const [statusFilter, setStatusFilter] = useState('all');
-  const [screeningLevelFilter, setScreeningLevelFilter] = useState('all');
 
   // Form states
   const [showServiceModal, setShowServiceModal] = useState(false);
@@ -41,7 +40,7 @@ const AdminBookings = () => {
 
   useEffect(() => {
     applyFilters();
-  }, [bookings, statusFilter, screeningLevelFilter]);
+  }, [bookings, statusFilter]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -168,16 +167,6 @@ const AdminBookings = () => {
     if (statusFilter !== 'all') {
       filtered = filtered.filter(b => b.status === statusFilter);
     }
-    if (screeningLevelFilter !== 'all') {
-      filtered = filtered.filter(b => {
-        if (!b.latest_screening) return screeningLevelFilter === 'no_screening';
-        const level = b.latest_screening.category_result.toLowerCase();
-        if (screeningLevelFilter === 'low') return level.includes('minimal') || level.includes('ringan') || level.includes('tidak ada');
-        if (screeningLevelFilter === 'medium') return level.includes('sedang') || level.includes('medium');
-        if (screeningLevelFilter === 'high') return level.includes('berat') || level.includes('severe') || level.includes('cukup berat');
-        return true;
-      });
-    }
     setFilteredBookings(filtered);
   };
 
@@ -289,17 +278,6 @@ const AdminBookings = () => {
                       <option value="finished">Finished</option>
                       <option value="cancelled">Cancelled</option>
                     </select>
-                    <select 
-                      value={screeningLevelFilter} 
-                      onChange={(e) => setScreeningLevelFilter(e.target.value)}
-                      className="bg-brand-cream/20 border border-slate-100 rounded-xl px-4 py-2.5 text-[10px] font-black uppercase tracking-widest outline-none focus:ring-4 focus:ring-brand-blue/5 transition-all text-slate-700"
-                    >
-                      <option value="all">All Screening Levels</option>
-                      <option value="low">Low Risk</option>
-                      <option value="medium">Medium Risk</option>
-                      <option value="high">High Risk</option>
-                      <option value="no_screening">No Screening</option>
-                    </select>
                   </div>
                 </div>
 
@@ -361,7 +339,7 @@ const AdminBookings = () => {
                         <Search size={32} className="text-brand-blue/30" />
                       </div>
                       <p className="text-xs font-black text-slate-400 uppercase tracking-widest">No matching appointments found</p>
-                      <button onClick={() => {setStatusFilter('all'); setScreeningLevelFilter('all');}} className="mt-4 text-[10px] font-black text-brand-blue hover:underline uppercase tracking-[0.2em]">Reset Filters</button>
+                      <button onClick={() => setStatusFilter('all')} className="mt-4 text-[10px] font-black text-brand-blue hover:underline uppercase tracking-[0.2em]">Reset Filters</button>
                     </div>
                   )}
                 </div>

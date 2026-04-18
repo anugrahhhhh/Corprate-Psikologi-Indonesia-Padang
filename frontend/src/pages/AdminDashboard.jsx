@@ -90,7 +90,7 @@ const AdminDashboard = () => {
                 <span className="text-[9px] font-black uppercase tracking-[0.4em] text-brand-soft-blue italic">Secure Admin Node</span>
               </div>
               <h1 className="text-5xl font-black tracking-tighter uppercase leading-none italic">Platform Management <br/><span className="text-brand-blue">Operational Hub</span></h1>
-              <p className="text-slate-400 text-lg font-bold italic opacity-90 tracking-tight max-w-2xl leading-relaxed">Enterprise-grade monitoring for system usage, support workflows, and knowledge base synchronization.</p>
+              <p className="text-slate-400 text-lg font-bold italic opacity-90 tracking-tight max-w-2xl leading-relaxed">Enterprise-grade management for system usage, support workflows, and knowledge base synchronization.</p>
             </div>
             <div className="absolute right-0 top-0 w-[600px] h-[600px] bg-brand-blue/10 rounded-full -mr-48 -mt-48 blur-[120px] group-hover:scale-125 transition-transform duration-1000"></div>
             <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-green/10 rounded-full -ml-48 -mb-48 blur-[100px]"></div>

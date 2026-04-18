@@ -53,18 +53,11 @@ def seed_landing():
                 order_number=1
             ),
             LandingService(
-                title="EVALUASI",
-                description="Asesmen Kesehatan",
-                icon="Activity",
-                category="digital",
-                order_number=2
-            ),
-            LandingService(
                 title="SPESIALIS",
                 description="Sesi Profesional",
                 icon="UserCheck",
                 category="digital",
-                order_number=3
+                order_number=2
             ),
             # Biro
             LandingService(

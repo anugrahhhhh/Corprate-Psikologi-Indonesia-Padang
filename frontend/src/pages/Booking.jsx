@@ -12,7 +12,6 @@ const Booking = () => {
   const [services, setServices] = useState([]);
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [latestScreening, setLatestScreening] = useState(null);
   
   // Selection State
   const [selectedService, setSelectedService] = useState(null);
@@ -27,14 +26,8 @@ const Booking = () => {
 
   const fetchInitialData = async () => {
     try {
-      const [servicesRes, screeningRes] = await Promise.all([
-        api.get('/services'),
-        api.get('/screening/my-results').catch(() => ({ data: [] }))
-      ]);
-      setServices(servicesRes.data);
-      if (screeningRes.data && screeningRes.data.length > 0) {
-        setLatestScreening(screeningRes.data[0]);
-      }
+      const { data } = await api.get('/services');
+      setServices(data);
     } catch (err) {
       console.error('Failed to fetch data', err);
     } finally {
@@ -237,23 +230,6 @@ const Booking = () => {
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Schedule a professional clinical session</p>
                 </div>
             </div>
-
-             {latestScreening && (
-                <div className="bg-brand-soft-cream/50 border border-brand-soft-cream rounded-[2.5rem] p-8 shadow-sm space-y-4">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] italic">Informasi Screening Terbaru</p>
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-lg font-black text-slate-900 uppercase italic">Level screening Anda:</h4>
-                    <span className={`px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-sm ${
-                      latestScreening.category_result.includes('Tinggi') ? 'bg-brand-red text-white' :
-                      latestScreening.category_result.includes('Sedang') ? 'bg-amber-400 text-white' :
-                      'bg-brand-green text-white'
-                    }`}>
-                      {latestScreening.category_result}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 font-bold leading-relaxed">Skor: {latestScreening.total_score}. Informasi ini membantu psikolog memahami konteks Anda lebih baik. <span className="italic opacity-70 italic text-slate-400">*Bukan diagnosis medis.</span></p>
-                </div>
-              )}
 
             <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-2xl overflow-hidden">
               <div className="bg-slate-900 p-8 text-white flex items-center justify-between">
